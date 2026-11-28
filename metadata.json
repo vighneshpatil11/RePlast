@@ -1,0 +1,6 @@
+{
+  "name": "RePlast",
+  "description": "Don't Throw It. Transform It. AI-powered plastic waste scanner for identification, reuse, upcycling, and safe recycling guidance.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

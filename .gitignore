@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.cache/
+.vite/
+.DS_Store
+Thumbs.db
+*.log
+*.local
+server.js
+.env*
+!.env.example

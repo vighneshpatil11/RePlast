@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user sustainability profile and aggregate activity counters.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown on profile."
+        },
+        "ecoPoints": {
+          "type": "number",
+          "description": "Total eco points earned from scans, upcycling, and challenges."
+        },
+        "scannedCount": {
+          "type": "number",
+          "description": "Number of plastic items scanned."
+        },
+        "completedCount": {
+          "type": "number",
+          "description": "Number of projects completed."
+        },
+        "savedCount": {
+          "type": "number",
+          "description": "Number of saved favourite projects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "displayName", "ecoPoints", "scannedCount", "completedCount", "savedCount", "createdAt", "updatedAt"]
+    },
+    "ScanRecord": {
+      "title": "ScanRecord",
+      "description": "AI plastic scan identification and recommendation summary for a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "objectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "plasticType": {
+          "type": "string",
+          "enum": ["PET", "HDPE", "PVC", "LDPE", "PP", "PS", "OTHER", "UNKNOWN"]
+        },
+        "resinCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low", "Uncertain"]
+        },
+        "confidencePercent": {
+          "type": "number"
+        },
+        "materialReasoning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "visualDisclaimer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Structured list of reuse, upcycle, and recycle project cards."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "objectName", "plasticType", "resinCode", "confidence", "confidencePercent", "materialReasoning", "visualDisclaimer", "recommendations", "createdAt"]
+    },
+    "SavedProject": {
+      "title": "SavedProject",
+      "description": "User-saved or completed reuse/upcycling/recycling project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Reuse", "Upcycle", "Recycle", "Combined"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard"]
+        },
+        "estimatedTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "materials": {
+          "type": "array"
+        },
+        "steps": {
+          "type": "array"
+        },
+        "safetyNotes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "plasticTypes": {
+          "type": "array"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "isCompleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "category", "description", "difficulty", "estimatedTime", "materials", "steps", "safetyNotes", "plasticTypes", "isFavorite", "isCompleted", "createdAt", "updatedAt"]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "User participation in community sustainability challenges.",
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "joined": {
+          "type": "boolean"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["challengeId", "userId", "joined", "progress", "completed", "createdAt", "updatedAt"]
+    },
+    "ConversationRecord": {
+      "title": "ConversationRecord",
+      "description": "Unified AI assistant conversation session preserving messages, language, and attached plastic scan context.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "messagesJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 550000
+        },
+        "attachedScansJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300000
+        },
+        "focusedProjectId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "language", "messagesJson", "attachedScansJson", "messageCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only sustainability profile and summary metrics."
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanRecord" },
+      "description": "User's plastic waste scan history and AI recommendations."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/SavedProject" },
+      "description": "User's saved favourite and completed plastic transformation projects."
+    },
+    "/users/{userId}/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeProgress" },
+      "description": "User's joined community sustainability challenge progress."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationRecord" },
+      "description": "User's unified AI assistant conversation history with preserved plastic scan context and thumbnails."
+    }
+  }
+}

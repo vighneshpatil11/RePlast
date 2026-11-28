@@ -1,0 +1,411 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core security primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'ecoPoints',
+          'scannedCount',
+          'completedCount',
+          'savedCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'ecoPoints',
+          'scannedCount',
+          'completedCount',
+          'savedCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.ecoPoints is number
+        && data.ecoPoints >= 0
+        && data.ecoPoints <= 10000000
+        && data.scannedCount is number
+        && data.scannedCount >= 0
+        && data.scannedCount <= 1000000
+        && data.completedCount is number
+        && data.completedCount >= 0
+        && data.completedCount <= 1000000
+        && data.savedCount is number
+        && data.savedCount >= 0
+        && data.savedCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScanRecord(data, userId, scanId) {
+      return data.keys().hasAll([
+          'id',
+          'userId',
+          'objectName',
+          'plasticType',
+          'resinCode',
+          'confidence',
+          'confidencePercent',
+          'materialReasoning',
+          'visualDisclaimer',
+          'recommendations',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'objectName',
+          'plasticType',
+          'resinCode',
+          'confidence',
+          'confidencePercent',
+          'materialReasoning',
+          'visualDisclaimer',
+          'imageUrl',
+          'storagePath',
+          'recommendations',
+          'createdAt'
+        ])
+        && data.id is string
+        && data.id == scanId
+        && isValidId(data.id)
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.objectName is string
+        && data.objectName.size() >= 1
+        && data.objectName.size() <= 120
+        && data.plasticType in ['PET', 'HDPE', 'PVC', 'LDPE', 'PP', 'PS', 'OTHER', 'UNKNOWN']
+        && data.resinCode is string
+        && data.resinCode.size() >= 1
+        && data.resinCode.size() <= 24
+        && data.confidence in ['High', 'Medium', 'Low', 'Uncertain']
+        && data.confidencePercent is number
+        && data.confidencePercent >= 0
+        && data.confidencePercent <= 100
+        && data.materialReasoning is string
+        && data.materialReasoning.size() >= 1
+        && data.materialReasoning.size() <= 800
+        && data.visualDisclaimer is string
+        && data.visualDisclaimer.size() >= 1
+        && data.visualDisclaimer.size() <= 400
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000))
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 300))
+        && data.recommendations is list
+        && data.recommendations.size() <= 12
+        && (data.recommendations.size() == 0 || data.recommendations[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedProject(data, userId, projectId) {
+      return data.keys().hasAll([
+          'id',
+          'userId',
+          'title',
+          'category',
+          'description',
+          'difficulty',
+          'estimatedTime',
+          'materials',
+          'steps',
+          'safetyNotes',
+          'plasticTypes',
+          'isFavorite',
+          'isCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'title',
+          'category',
+          'description',
+          'difficulty',
+          'estimatedTime',
+          'materials',
+          'steps',
+          'safetyNotes',
+          'plasticTypes',
+          'imageUrl',
+          'isFavorite',
+          'isCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == projectId
+        && isValidId(data.id)
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.category in ['Reuse', 'Upcycle', 'Recycle', 'Combined']
+        && data.description is string
+        && data.description.size() >= 1
+        && data.description.size() <= 1000
+        && data.difficulty in ['Easy', 'Medium', 'Hard']
+        && data.estimatedTime is string
+        && data.estimatedTime.size() >= 1
+        && data.estimatedTime.size() <= 60
+        && data.materials is list
+        && data.materials.size() <= 20
+        && (data.materials.size() == 0 || data.materials[0] is string)
+        && data.steps is list
+        && data.steps.size() <= 20
+        && (data.steps.size() == 0 || data.steps[0] is string)
+        && data.safetyNotes is string
+        && data.safetyNotes.size() >= 1
+        && data.safetyNotes.size() <= 600
+        && data.plasticTypes is list
+        && data.plasticTypes.size() <= 10
+        && (data.plasticTypes.size() == 0 || data.plasticTypes[0] is string)
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000))
+        && data.isFavorite is bool
+        && data.isCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChallengeProgress(data, userId, challengeId) {
+      return data.keys().hasAll([
+          'challengeId',
+          'userId',
+          'joined',
+          'progress',
+          'completed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'challengeId',
+          'userId',
+          'joined',
+          'progress',
+          'completed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.challengeId is string
+        && data.challengeId == challengeId
+        && isValidId(data.challengeId)
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.joined is bool
+        && data.progress is number
+        && data.progress >= 0
+        && data.progress <= 100
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversationRecord(data, userId, conversationId) {
+      return data.keys().hasAll([
+          'id',
+          'userId',
+          'title',
+          'language',
+          'messagesJson',
+          'attachedScansJson',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'title',
+          'language',
+          'messagesJson',
+          'attachedScansJson',
+          'focusedProjectId',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == conversationId
+        && isValidId(data.id)
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.language is string
+        && data.language.size() >= 1
+        && data.language.size() <= 32
+        && data.messagesJson is string
+        && data.messagesJson.size() >= 2
+        && data.messagesJson.size() <= 550000
+        && data.attachedScansJson is string
+        && data.attachedScansJson.size() >= 2
+        && data.attachedScansJson.size() <= 300000
+        && (!('focusedProjectId' in data) || data.focusedProjectId == null || (data.focusedProjectId is string && data.focusedProjectId.size() <= 128))
+        && data.messageCount is number
+        && data.messageCount >= 0
+        && data.messageCount <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['ecoPoints', 'scannedCount', 'completedCount', 'savedCount', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /scans/{scanId} {
+        allow get: if isValidId(userId) && isValidId(scanId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(scanId)
+          && isOwner(userId)
+          && isValidScanRecord(incoming(), userId, scanId)
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(scanId)
+          && isOwner(userId)
+          && isValidScanRecord(incoming(), userId, scanId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'storagePath']);
+        allow delete: if isValidId(userId) && isValidId(scanId) && isOwner(userId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(projectId)
+          && isOwner(userId)
+          && isValidSavedProject(incoming(), userId, projectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(projectId)
+          && isOwner(userId)
+          && isValidSavedProject(incoming(), userId, projectId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isCompleted', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'isCompleted', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+      }
+
+      match /challenges/{challengeId} {
+        allow get: if isValidId(userId) && isValidId(challengeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(challengeId)
+          && isOwner(userId)
+          && isValidChallengeProgress(incoming(), userId, challengeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(challengeId)
+          && isOwner(userId)
+          && existing().completed == false
+          && isValidChallengeProgress(incoming(), userId, challengeId)
+          && incoming().challengeId == existing().challengeId
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['progress', 'completed', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversationRecord(incoming(), userId, conversationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversationRecord(incoming(), userId, conversationId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'language',
+            'messagesJson',
+            'attachedScansJson',
+            'focusedProjectId',
+            'messageCount',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+      }
+    }
+  }
+}
