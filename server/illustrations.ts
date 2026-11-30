@@ -1,10 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 
 const GEMINI_IMAGE_MODEL = 'gemini-3.1-flash-lite-image';
-const CACHE_DIR = path.resolve(process.cwd(), '.cache', 'illustrations');
+const CACHE_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'replast-illustrations')
+  : path.resolve(process.cwd(), '.cache', 'illustrations');
 
 export interface IllustrationResult {
   imageUrl: string;
