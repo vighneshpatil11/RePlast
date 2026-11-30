@@ -387,8 +387,13 @@ function extractJsonObject(rawText: string): Record<string, unknown> {
   );
 }
 
+function getSarvamApiKey(): string {
+  const raw = process.env.SARVAM_API_KEY?.trim() || '';
+  return raw.replace(/^["']|["']$/g, '').trim();
+}
+
 async function callSarvamChatCompletions(messages: unknown[]): Promise<string> {
-  const apiKey = process.env.SARVAM_API_KEY?.trim();
+  const apiKey = getSarvamApiKey();
   if (!apiKey) {
     throw new SarvamApiError(
       'SARVAM_API_KEY is not configured on the server. Add your Sarvam AI key in Settings → Secrets to run live waste analysis.',
@@ -2172,7 +2177,7 @@ export async function transcribeAudioWithSarvam(input: {
   languageCode: string;
   languageProbability: number | null;
 }> {
-  const apiKey = process.env.SARVAM_API_KEY?.trim();
+  const apiKey = getSarvamApiKey();
   if (!apiKey) {
     throw new SarvamApiError(
       'SARVAM_API_KEY is not configured on the server. Add your Sarvam AI key in .env to use voice transcription.',
@@ -2283,7 +2288,7 @@ export async function synthesizeSpeechWithSarvam(input: {
   mimeType: string;
   languageCode: string;
 }> {
-  const apiKey = process.env.SARVAM_API_KEY?.trim();
+  const apiKey = getSarvamApiKey();
   if (!apiKey) {
     throw new SarvamApiError(
       'SARVAM_API_KEY is not configured on the server. Add your Sarvam AI key in .env to enable voice replies.',

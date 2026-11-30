@@ -121,6 +121,13 @@ function rateLimitMiddleware(
 export function createApiApp(): express.Express {
   const app = express();
   app.disable('x-powered-by');
+  // On serverless platforms (e.g. Vercel), req.body may be pre-parsed before Express runs.
+  app.use((req, _res, next) => {
+    if (req.body !== undefined && !(req as { _body?: boolean })._body) {
+      (req as { _body?: boolean })._body = true;
+    }
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
